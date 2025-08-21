@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Organic Scraper</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>Google – organické výsledky (1. strana)</h1>
+
+    <form class="search" action="/" method="get">
+      <input type="text" name="q" placeholder="Zadejte klíčové slovo" value="{{ q|default('') }}" required>
+      <button type="submit">Hledat</button>
+    </form>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if q and results %}
+      <div class="toolbar">
+        <a class="btn" href="/download?format=json&q={{ q|urlencode }}">Stáhnout JSON</a>
+        <a class="btn" href="/download?format=csv&q={{ q|urlencode }}">Stáhnout CSV</a>
+        <small class="hint">Vyhledávání: <strong>{{ q }}</strong> • Nalezeno: {{ results|length }}</small>
+      </div>
+
+      <ol class="results">
+        {% for r in results %}
+          <li>
+            <a class="title" href="{{ r.link }}" target="_blank" rel="noopener">
+              {{ r.title }}
+            </a>
+            {% if r.snippet %}
+              <p class="snippet">{{ r.snippet }}</p>
+            {% endif %}
+            <div class="link">{{ r.link }}</div>
+          </li>
+        {% endfor %}
+      </ol>
+    {% elif q %}
+      <p>Žádné organické výsledky nenalezeny.</p>
+    {% endif %}
+  </main>
+  <footer class="foot">
+    <small>Upozornění: Pouze pro účely testování. Respektujte podmínky služby Google.</small>
+  </footer>
+</body>
+</html>
